@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Aplikasi admin toko untuk memantau dan mengingatkan tanggal kedaluwarsa stok barang."
+    />
+    <meta name="theme-color" content="#17212b" />
+    <title>Pengingat Kedaluwarsa Stok</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <!-- Header: judul aplikasi dan tanggal hari ini -->
+    <header class="app-header">
+      <div class="container app-header__inner">
+        <div>
+          <p class="app-header__eyebrow">Admin toko</p>
+          <h1 class="app-header__title">Pengingat Kedaluwarsa Stok</h1>
+        </div>
+        <div class="app-header__side">
+          <time class="app-header__today" id="today-label"></time>
+          <a class="button button--light app-header__jump" href="#form-title">Tambah barang</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container layout">
+      <!-- Pengingat utama: jumlah barang yang perlu ditindak -->
+      <section
+        class="reminder"
+        id="reminder-banner"
+        role="status"
+        aria-live="polite"
+        aria-label="Pengingat kedaluwarsa"
+      >
+        <p class="reminder__title" id="reminder-title"></p>
+        <p class="reminder__detail" id="reminder-detail"></p>
+      </section>
+
+      <!-- Daftar stok: filter, pencarian, urutan (bubble sort), dan daftar barang -->
+      <section class="stock" aria-labelledby="stock-title">
+        <h2 class="section-title" id="stock-title">Daftar stok</h2>
+
+        <div class="status-filter" id="status-filter" role="group" aria-label="Filter berdasarkan status">
+          <button type="button" class="status-filter__button" data-status-filter="all" aria-pressed="true">
+            <span class="status-filter__count">0</span>
+            <span class="status-filter__label">Semua barang</span>
+          </button>
+          <button type="button" class="status-filter__button" data-status-filter="expired" aria-pressed="false">
+            <span class="status-filter__count">0</span>
+            <span class="status-filter__label">Kedaluwarsa</span>
+          </button>
+          <button type="button" class="status-filter__button" data-status-filter="soon" aria-pressed="false">
+            <span class="status-filter__count">0</span>
+            <span class="status-filter__label">Segera</span>
+          </button>
+          <button type="button" class="status-filter__button" data-status-filter="safe" aria-pressed="false">
+            <span class="status-filter__count">0</span>
+            <span class="status-filter__label">Aman</span>
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="field field--grow">
+            <label class="field__label" for="search-input">Cari barang</label>
+            <input
+              class="field__control"
+              type="search"
+              id="search-input"
+              placeholder="Nama atau kode"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label class="field__label" for="sort-select">Urutkan</label>
+            <select class="field__control" id="sort-select">
+              <option value="expiryAsc" selected>Kedaluwarsa terdekat</option>
+              <option value="expiryDesc">Kedaluwarsa terjauh</option>
+              <option value="nameAsc">Nama A–Z</option>
+              <option value="quantityAsc">Stok paling sedikit</option>
+              <option value="quantityDesc">Stok paling banyak</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="reminder-select">Ingatkan sejak</label>
+            <select class="field__control" id="reminder-select">
+              <option value="7" selected>H-7</option>
+              <option value="14">H-14</option>
+              <option value="30">H-30</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="sort-info" id="sort-info" hidden></p>
+        <p class="feedback" id="list-feedback" role="status" aria-live="polite" hidden></p>
+
+        <ul class="stock-list" id="stock-list" aria-label="Barang yang dipantau"></ul>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <p id="empty-message"></p>
+          <button type="button" class="button button--ghost" id="load-sample-button">Muat data contoh</button>
+        </div>
+      </section>
+
+      <!-- Formulir tambah barang: divalidasi dengan regex di script.js -->
+      <section class="entry" aria-labelledby="form-title">
+        <div class="entry__card">
+          <div>
+            <h2 class="section-title" id="form-title">Tambah barang</h2>
+            <p class="entry__intro">Semua kolom wajib diisi.</p>
+          </div>
+
+          <form class="stock-form" id="stock-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="item-code">Kode barang</label>
+              <input
+                class="field__control"
+                type="text"
+                id="item-code"
+                name="code"
+                maxlength="7"
+                placeholder="MKN-001"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                aria-describedby="item-code-hint item-code-error"
+              />
+              <p class="field__hint" id="item-code-hint">3 huruf, tanda hubung, 3 angka.</p>
+              <p class="field__error" id="item-code-error" data-error-for="code" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="item-name">Nama barang</label>
+              <input
+                class="field__control"
+                type="text"
+                id="item-name"
+                name="name"
+                maxlength="50"
+                placeholder="Susu UHT Cokelat 1L"
+                autocomplete="off"
+                aria-describedby="item-name-error"
+              />
+              <p class="field__error" id="item-name-error" data-error-for="name" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="item-category">Kategori</label>
+              <select
+                class="field__control"
+                id="item-category"
+                name="category"
+                aria-describedby="item-category-error"
+              >
+                <option value="">Pilih kategori</option>
+              </select>
+              <p class="field__error" id="item-category-error" data-error-for="category" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="item-quantity">Jumlah stok</label>
+              <input
+                class="field__control"
+                type="text"
+                id="item-quantity"
+                name="quantity"
+                inputmode="numeric"
+                maxlength="5"
+                placeholder="24"
+                autocomplete="off"
+                aria-describedby="item-quantity-error"
+              />
+              <p class="field__error" id="item-quantity-error" data-error-for="quantity" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="item-expiry">Tanggal kedaluwarsa</label>
+              <input
+                class="field__control"
+                type="date"
+                id="item-expiry"
+                name="expiryDate"
+                aria-describedby="item-expiry-error"
+              />
+              <p class="field__error" id="item-expiry-error" data-error-for="expiryDate" role="alert"></p>
+            </div>
+
+            <button type="submit" class="button button--block">Simpan barang</button>
+            <p class="feedback" id="form-feedback" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Cetakan satu baris barang; diisi oleh createStockItemElement() -->
+    <template id="stock-item-template">
+      <li class="stock-item">
+        <div class="stock-item__countdown">
+          <span class="stock-item__days"></span>
+          <span class="stock-item__unit"></span>
+        </div>
+        <div class="stock-item__body">
+          <h3 class="stock-item__name"></h3>
+          <p class="stock-item__meta">
+            <span class="stock-item__code"></span>
+            <span class="stock-item__category"></span>
+            <span class="stock-item__quantity"></span>
+          </p>
+          <p class="stock-item__date">
+            <span>Exp <time class="stock-item__expiry"></time></span>
+            <span class="stock-item__status"></span>
+          </p>
+        </div>
+        <div class="stock-item__action">
+          <button type="button" class="button button--ghost stock-item__delete">Hapus</button>
+        </div>
+      </li>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,578 @@
+/* ==========================================================================
+   Pengingat Kedaluwarsa Stok — style.css
+   Susunan: 1) Token desain  2) Dasar  3) Header  4) Tata letak
+            5) Pengingat  6) Filter & toolbar  7) Daftar stok
+            8) Formulir  9) Responsif
+   ========================================================================== */
+
+/* 1) Token desain --------------------------------------------------------- */
+:root {
+  /* Netral */
+  --color-ink: #17212b;
+  --color-muted: #566270;
+  --color-paper: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-line: #d5dbe2;
+
+  /* Warna status: aman, segera, kedaluwarsa */
+  --color-safe: #1d6b4f;
+  --color-soon: #955200;
+  --color-expired: #b8322a;
+  --tint-safe: #e6f2ec;
+  --tint-soon: #fdf1dc;
+  --tint-expired: #fbe9e7;
+
+  --radius: 6px;
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* 2) Dasar ---------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--color-paper);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.section-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-surface);
+  background: var(--color-ink);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-muted);
+  border-color: var(--color-muted);
+}
+
+.button--light {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-color: var(--color-surface);
+}
+
+.button--light:hover {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+
+.button--ghost {
+  min-height: 2.5rem;
+  color: var(--color-ink);
+  background: transparent;
+  border-color: var(--color-line);
+}
+
+.button--ghost:hover {
+  background: var(--color-paper);
+  border-color: var(--color-muted);
+}
+
+.button--ghost[data-confirming="true"] {
+  color: var(--color-surface);
+  background: var(--color-expired);
+  border-color: var(--color-expired);
+}
+
+.button--block {
+  width: 100%;
+}
+
+/* Kotak pesan umpan balik (berhasil / gagal) */
+.feedback {
+  padding: 0.625rem 0.75rem;
+  font-size: 0.9375rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.feedback[data-type="success"] {
+  color: var(--color-safe);
+  background: var(--tint-safe);
+  border-color: var(--color-safe);
+}
+
+.feedback[data-type="error"] {
+  color: var(--color-expired);
+  background: var(--tint-expired);
+  border-color: var(--color-expired);
+}
+
+.feedback[data-type="warning"] {
+  color: var(--color-soon);
+  background: var(--tint-soon);
+  border-color: var(--color-soon);
+}
+
+/* 3) Header --------------------------------------------------------------- */
+.app-header {
+  color: var(--color-surface);
+  background: var(--color-ink);
+}
+
+.app-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+
+.app-header__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-line);
+}
+
+.app-header__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.app-header__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.app-header__today {
+  font-size: 0.9375rem;
+  color: var(--color-line);
+}
+
+/* 4) Tata letak ----------------------------------------------------------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.stock,
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* 5) Pengingat ------------------------------------------------------------ */
+.reminder {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.reminder[data-level="expired"] {
+  background: var(--tint-expired);
+  border-color: var(--color-expired);
+}
+
+.reminder[data-level="soon"] {
+  background: var(--tint-soon);
+  border-color: var(--color-soon);
+}
+
+.reminder[data-level="safe"] {
+  background: var(--tint-safe);
+  border-color: var(--color-safe);
+}
+
+.reminder__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.reminder[data-level="expired"] .reminder__title {
+  color: var(--color-expired);
+}
+
+.reminder[data-level="soon"] .reminder__title {
+  color: var(--color-soon);
+}
+
+.reminder[data-level="safe"] .reminder__title {
+  color: var(--color-safe);
+}
+
+.reminder__detail {
+  font-size: 0.9375rem;
+}
+
+/* 6) Filter status & toolbar --------------------------------------------- */
+.status-filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.status-filter__button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  text-align: left;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.status-filter__button:hover {
+  border-color: var(--color-muted);
+}
+
+.status-filter__button[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.status-filter__count {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.status-filter__button[data-status-filter="expired"] .status-filter__count {
+  color: var(--color-expired);
+}
+
+.status-filter__button[data-status-filter="soon"] .status-filter__count {
+  color: var(--color-soon);
+}
+
+.status-filter__button[data-status-filter="safe"] .status-filter__count {
+  color: var(--color-safe);
+}
+
+.status-filter__label {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.toolbar .field {
+  flex: 1 1 9rem;
+}
+
+.toolbar .field--grow {
+  flex: 2 1 14rem;
+}
+
+.sort-info {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* 7) Daftar stok ---------------------------------------------------------- */
+.stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stock-item {
+  --status-color: var(--color-safe);
+  --status-tint: var(--tint-safe);
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-areas:
+    "countdown body"
+    "countdown action";
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stock-item[data-status="soon"] {
+  --status-color: var(--color-soon);
+  --status-tint: var(--tint-soon);
+}
+
+.stock-item[data-status="expired"] {
+  --status-color: var(--color-expired);
+  --status-tint: var(--tint-expired);
+}
+
+/* Blok hitung mundur: elemen penanda utama setiap barang */
+.stock-item__countdown {
+  grid-area: countdown;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.375rem;
+  text-align: center;
+  color: var(--color-surface);
+  background: var(--status-color);
+}
+
+.stock-item__days {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stock-item__unit {
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.stock-item__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.75rem 0.875rem 0.25rem;
+}
+
+.stock-item__name {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.stock-item__meta,
+.stock-item__date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.stock-item__code {
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+}
+
+.stock-item__status {
+  padding: 0.0625rem 0.5rem;
+  font-weight: 600;
+  color: var(--status-color);
+  background: var(--status-tint);
+  border-radius: 999px;
+}
+
+.stock-item__action {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.25rem 0.875rem 0.75rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius);
+}
+
+/* 8) Formulir ------------------------------------------------------------- */
+.entry__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.entry__intro {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+
+.stock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field__control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius);
+}
+
+.field__control::placeholder {
+  color: var(--color-muted);
+}
+
+.field__control[aria-invalid="true"] {
+  border-color: var(--color-expired);
+  box-shadow: inset 0 0 0 1px var(--color-expired);
+}
+
+.field__hint {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.field__error {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-expired);
+}
+
+.field__error:empty {
+  display: none;
+}
+
+/* 9) Responsif ------------------------------------------------------------ */
+@media (min-width: 34rem) {
+  .status-filter {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stock-item {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    grid-template-areas: "countdown body action";
+  }
+
+  .stock-item__body {
+    padding: 0.75rem 0.875rem;
+  }
+
+  .stock-item__action {
+    align-items: center;
+    padding: 0.75rem 0.875rem 0.75rem 0;
+  }
+}
+
+@media (min-width: 56rem) {
+  .app-header__title {
+    font-size: 1.75rem;
+  }
+
+  .app-header__jump {
+    display: none;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+  }
+
+  .reminder {
+    grid-column: 1 / -1;
+  }
+
+  .entry {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
